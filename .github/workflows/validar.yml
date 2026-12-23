@@ -25,3 +25,13 @@ jobs:
           cat saida.txt
           cmp esperado.txt saida.txt
           test ! -s erros.txt
+      - name: Testar a imagem pública do Docker Hub
+        run: |
+          docker pull jailtongcoop/fullcycle:latest
+          tamanho=$(docker image inspect jailtongcoop/fullcycle:latest --format '{{.Size}}')
+          echo "Tamanho em bytes = $tamanho"
+          test "$tamanho" -lt 2000000
+          docker run jailtongcoop/fullcycle > publicado.txt 2> erros.txt
+          cat publicado.txt
+          cmp esperado.txt publicado.txt
+          test ! -s erros.txt
