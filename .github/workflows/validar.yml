@@ -1,0 +1,27 @@
+name: Validar imagem Go
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Construir a imagem
+        run: docker build -t fullcycle:teste .
+      - name: Conferir tamanho e saída exata
+        run: |
+          tamanho=$(docker image inspect fullcycle:teste --format '{{.Size}}')
+          echo "Tamanho em bytes = $tamanho"
+          test "$tamanho" -lt 2000000
+          printf 'Full Cycle Rocks!!\n' > esperado.txt
+          docker run --rm fullcycle:teste > saida.txt 2> erros.txt
+          cat saida.txt
+          cmp esperado.txt saida.txt
+          test ! -s erros.txt
